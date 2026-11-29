@@ -1,1 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeHub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23007acc' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#1e1e1e;--side:#252526;--act:#333333;--tabbar:#252526;--tab:#2d2d2d;--text:#cccccc;--muted:#8b8b8b;--line:#3c3c3c;--hover:rgba(255,255,255,.08);--sel:#37373d;--accent:#007acc;--danger:#f48771;color-scheme:dark;
+--ui:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[data-theme=light]{--bg:#fff;--side:#f3f3f3;--act:#2c2c2c;--tabbar:#f3f3f3;--tab:#ececec;--text:#333;--muted:#6f6f6f;--line:#d4d4d4;--hover:rgba(0,0,0,.07);--sel:#e4e6f1;--danger:#c42b1c;color-scheme:light}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:13px/1.4 var(--ui)}
+button,input,select{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--accent);outline-offset:-1px}
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{display:grid;grid-template-columns:48px auto 1fr;grid-template-rows:1fr 24px;height:100vh;height:100dvh}
+#act{grid-row:1/2;background:var(--act);display:flex;flex-direction:column;align-items:center;padding:4px 0;color:#c5c5c5}
+#act .sp{flex:1}
+.ab{width:48px;height:48px;display:grid;place-items:center;color:#8a8a8a;border-left:2px solid transparent}
+.ab:hover,.ab.on{color:#fff}.ab.on{border-left-color:#fff}
+#side{width:250px;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+#app.nosb #side{display:none}
+.sh{display:flex;align-items:center;padding:8px 8px 8px 16px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sh .sp{flex:1}
+.mini{width:26px;height:26px;display:grid;place-items:center;border-radius:5px;color:var(--text)}
+.mini:hover{background:var(--hover)}.mini .ic{width:16px;height:16px}
+#files{flex:1;overflow:auto;padding:0 0 8px}
+.row{display:flex;align-items:center}.row:hover,.row.on{background:var(--hover)}.row.on{background:var(--sel)}
+.fb{flex:1;min-width:0;text-align:left;padding:4px 8px 4px 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .mini{opacity:0}.row:hover .mini,.row:focus-within .mini{opacity:1}
+.hint{padding:0 16px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin:0;padding-top:10px}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#tabbar{display:flex;background:var(--tabbar);align-items:stretch;min-height:35px}
+#tabs{display:flex;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.tab{display:flex;align-items:center;background:var(--tab);border-right:1px solid var(--bg);min-width:100px;max-width:200px;flex:none;color:var(--muted)}
+.tab.on{background:var(--bg);color:var(--text);box-shadow:inset 0 1px var(--accent)}
+.tt{flex:1;text-align:left;padding:0 6px 0 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:34px}
+.tab .mini{margin-right:4px}
+#work{flex:1;display:flex;min-height:0;position:relative}
+#ed{flex:1;min-width:0}
+#pv{flex:1;min-width:0;border-left:1px solid var(--line);display:flex;flex-direction:column;background:#fff}
+#pv iframe{flex:1;border:0;background:#fff}
+#empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);background:var(--bg);padding:20px}
+#fail{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
+#status{grid-column:1/4;background:var(--accent);color:#fff;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:12px;overflow-x:auto;white-space:nowrap}
+#status .sp{flex:1}#status .si,#status select{padding:0 6px;height:24px;border-radius:0;background:none;border:0;color:#fff}
+#status .si:hover,#status select:hover{background:rgba(255,255,255,.18)}#status select option{color:#000}
+#status.err{background:#c42b1c}
+dialog{border:1px solid var(--line);border-radius:8px;background:var(--side);color:var(--text);padding:20px;width:min(92vw,440px);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{margin:0 0 8px;font-size:16px}dialog h3{margin:14px 0 4px;font-size:13px}dialog p{margin:0 0 12px}
+.b{padding:5px 12px;border:1px solid var(--line);border-radius:4px}.b:hover{background:var(--hover)}
+.b.pri{background:var(--accent);border-color:var(--accent);color:#fff}.b.danger{color:var(--danger);border-color:currentColor}.b:disabled{opacity:.4;cursor:not-allowed}
+.r{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.r.l{justify-content:flex-start;flex-wrap:wrap;margin-top:6px}
+.fld{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0}
+dialog input:not([type=checkbox]):not([type=range]),dialog select{background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;width:100%}
+.fld input,.fld select{width:auto!important;min-width:120px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:12px;margin:0}.keys dt{font-weight:600}.keys dd{margin:0;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:7px 14px;border-radius:6px;z-index:50;max-width:90vw}
+@media (max-width:700px){#side{position:absolute;left:48px;top:0;bottom:24px;z-index:20;box-shadow:4px 0 20px rgba(0,0,0,.4)}.row .mini{opacity:1}#work.pvon{flex-direction:column}#pv{border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="act" aria-label="Activity bar">
+    <button class="ab on" id="abExp" title="Explorer (Ctrl+B)" aria-label="Toggle explorer"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></svg></button>
+    <span class="sp"></span>
+    <button class="ab" id="abSet" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg></button>
+  </nav>
+  <aside id="side" aria-label="Explorer">
+    <div class="sh"><span>Explorer</span><span class="sp"></span>
+      <button class="mini" id="newF" title="New file (Ctrl+N or Alt+N)" aria-label="New file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="mini" id="upF" title="Open files from your computer" aria-label="Open files"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M4 20h16"/></svg></button>
+      <button class="mini" id="dlF" title="Download current file" aria-label="Download current file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button></div>
+    <div id="files" role="listbox" aria-label="Files"></div>
+    <p class="hint">Files are stored only in this browser and aren't synced between devices. Use Settings → Export to back them up.</p>
+  </aside>
+  <section id="main">
+    <div id="tabbar"><div id="tabs" role="tablist"></div>
+      <button class="mini" id="pvBtn" title="Preview HTML" aria-label="Toggle HTML preview" hidden style="margin:4px"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg></button></div>
+    <div id="work"><div id="ed"></div>
+      <div id="pv" hidden><iframe id="pvf" sandbox="allow-scripts allow-modals allow-forms" title="HTML preview"></iframe></div>
+      <div id="empty" hidden><div><p style="font-size:16px;margin:0 0 6px">No file open</p>Pick a file in the Explorer or press Alt+N to create one.</div></div>
+      <div id="fail" hidden><div><p style="font-size:16px;margin:0 0 6px">The editor couldn't load</p>CodeHub loads the Monaco editor from the jsDelivr CDN. Check your internet connection and reload the page.</div></div>
+    </div>
+  </section>
+  <footer id="status">
+    <span class="si" id="sSave">Loading…</span><span class="sp"></span>
+    <span class="si" id="sPos">Ln 1, Col 1</span>
+    <select id="sTab" aria-label="Indentation size"><option value="2">Spaces: 2</option><option value="4">Spaces: 4</option><option value="8">Spaces: 8</option></select>
+    <select id="sLang" aria-label="Language mode"></select>
+    <span class="si">UTF-8</span>
+  </footer>
+</div>
 
+<dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><p id="dB"></p><input id="dI" hidden autocomplete="off" aria-label="Value">
+  <div class="r"><button type="button" class="b" id="dNo">Cancel</button><button class="b pri" id="dOk" value="ok">OK</button></div></form></dialog>
+
+<dialog id="set"><h2>Settings</h2>
+  <label class="fld">Theme<select id="oTheme"><option value="system">System</option><option value="dark">Dark</option><option value="light">Light</option></select></label>
+  <label class="fld">Font size <input type="range" id="oSize" min="10" max="28"></label>
+  <label class="fld">Word wrap<input type="checkbox" id="oWrap"></label>
+  <label class="fld">Minimap<input type="checkbox" id="oMini"></label>
+  <h3>Backup</h3><p style="color:var(--muted);margin-bottom:4px">Files live in this browser's local storage only. Export a backup before clearing site data or switching devices.</p>
+  <div class="r l"><button class="b" id="expAll">Export all (JSON)</button><button class="b" id="impAll">Import backup…</button><button class="b danger" id="clrAll">Delete all files…</button></div>
+  <h3>Shortcuts</h3>
+  <dl class="keys"><dt>F1 / Ctrl+Shift+P</dt><dd>Command palette (themes, formatting, many more)</dd><dt>Ctrl+N or Alt+N</dt><dd>New file</dd><dt>Ctrl+S</dt><dd>Save now</dd><dt>Ctrl+B</dt><dd>Toggle explorer</dd><dt>Ctrl+F / Ctrl+H</dt><dd>Find / replace</dd><dt>Ctrl+D</dt><dd>Select next occurrence (multi-cursor)</dd><dt>Alt+Click</dt><dd>Add a cursor</dd><dt>Alt+↑ / ↓</dt><dd>Move line</dd><dt>Ctrl+/</dt><dd>Toggle comment</dd></dl>
+  <div class="r"><button class="b pri" id="setX">Done</button></div></dialog>
+<input type="file" id="file" multiple hidden>
+<input type="file" id="bk" accept=".json,application/json" hidden>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const BASE = 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min';
+const KEY = 'codehub.v1';
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } }
+};
+const mq = matchMedia('(prefers-color-scheme: dark)'), mobile = () => matchMedia('(max-width:700px)').matches;
+let tt = 0;
+function toast(m, ms = 2500) { const t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, ms); }
+
+const STARTER = [
+  ['hello.js', '// JavaScript: try typing "console." for suggestions\nconst greet = (name) => `Hello, ${name}!`;\nconsole.log(greet("CodeHub"));\n'],
+  ['index.html', '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>Demo</title>\n  <link rel="stylesheet" href="styles.css">\n</head>\n<body>\n  <h1>Hello from CodeHub</h1>\n  <button id="b">Click me</button>\n  <script src="hello.js"><\/script>\n  <script>document.getElementById("b").onclick = () => alert("Hi!");<\/script>\n</body>\n</html>\n'],
+  ['styles.css', 'body {\n  font-family: system-ui, sans-serif;\n  margin: 2rem;\n}\n\nh1 {\n  color: #007acc;\n}\n'],
+  ['main.py', '# Python (highlighting only, nothing is executed here)\ndef fib(n: int) -> int:\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint([fib(i) for i in range(10)])\n'],
+  ['README.md', '# CodeHub\n\nA VS Code-style editor in your browser. Press **F1** for the command palette.\n\n- Open the `index.html` tab and click the eye icon for a live preview.\n- Files are saved in this browser only.\n']
+];
+let files = [], open = [], act = '', S = { theme: 'system', size: 14, tab: 4, wrap: false, mini: true, side: true, prev: false };
+const models = {}, views = {};
+let monaco, editor, saveTimer = 0, pvTimer = 0;
+
+if (typeof require === 'undefined') { $('#fail').hidden = false; $('#sSave').textContent = 'Editor not loaded'; return; }
+window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob([`self.MonacoEnvironment={baseUrl:'${BASE}/'};importScripts('${BASE}/vs/base/worker/workerMain.js');`], { type: 'text/javascript' })) };
+require.config({ paths: { vs: BASE + '/vs' } });
+require(['vs/editor/editor.main'], init, () => { $('#fail').hidden = false; $('#sSave').textContent = 'Editor not loaded'; });
+
+function init(m) {
+  monaco = window.monaco || m;
+  try {
+    const d = JSON.parse(store.get(KEY) || 'null');
+    if (d && Array.isArray(d.files)) {
+      files = d.files.filter(f => f && typeof f.name === 'string').map(f => ({ id: String(f.id || uid()), name: f.name, content: String(f.content ?? ''), lang: f.lang || '' }));
+      open = (d.open || []).filter(i => files.some(f => f.id === i)); act = d.act || ''; Object.assign(S, d.S || {});
+    }
+  } catch { toast('Saved data could not be read. Starting fresh.', 5000); }
+  if (!files.length) { files = STARTER.map(([name, content]) => ({ id: uid(), name, content, lang: '' })); open = [files[1].id, files[0].id]; act = files[1].id; }
+  if (mobile()) { S.side = false; S.mini = false; }
+  const langs = monaco.languages.getLanguages().slice().sort((a, b) => (a.aliases?.[0] || a.id).localeCompare(b.aliases?.[0] || b.id));
+  $('#sLang').replaceChildren(...langs.map(l => { const o = el('option', '', l.aliases?.[0] || l.id); o.value = l.id; return o; }));
+  window._langs = langs;
+  editor = monaco.editor.create($('#ed'), { model: null, automaticLayout: true, fontSize: S.size, tabSize: S.tab, wordWrap: S.wrap ? 'on' : 'off', minimap: { enabled: S.mini }, bracketPairColorization: { enabled: true }, scrollBeyondLastLine: false, renderWhitespace: 'selection', smoothScrolling: true, fontLigatures: false });
+  files.forEach(mkModel);
+  editor.onDidChangeCursorPosition(pos); editor.onDidChangeModelContent(() => { setSave('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); updatePreview(); });
+  const K = monaco.KeyMod, C = monaco.KeyCode;
+  editor.addCommand(K.CtrlCmd | C.KeyS, () => { save(); toast('Saved in this browser'); });
+  editor.addCommand(K.CtrlCmd | C.KeyN, newFile); editor.addCommand(K.Alt | C.KeyN, newFile);
+  editor.addCommand(K.CtrlCmd | C.KeyB, toggleSide);
+  editor.addCommand(K.CtrlCmd | K.Shift | C.KeyP, () => editor.trigger('kb', 'editor.action.quickCommand'));
+  [['ch.new', 'CodeHub: New file', newFile], ['ch.dl', 'CodeHub: Download current file', download], ['ch.ren', 'CodeHub: Rename current file', () => renameFile(act)],
+   ['ch.side', 'CodeHub: Toggle explorer', toggleSide], ['ch.theme', 'CodeHub: Toggle light/dark theme', () => { S.theme = isDark() ? 'light' : 'dark'; applyS(); }],
+   ['ch.pv', 'CodeHub: Toggle HTML preview', togglePreview]].forEach(([id, label, run]) => editor.addAction({ id, label, run }));
+  applyS(); if (!models[act]) act = open[0] || files[0].id; openFile(act); save();
+}
+const isDark = () => S.theme === 'dark' || (S.theme === 'system' && mq.matches);
+function detect(name) {
+  const dot = name.lastIndexOf('.'), ext = dot > 0 ? name.slice(dot).toLowerCase() : '';
+  const l = window._langs.find(l => (ext && l.extensions?.includes(ext)) || l.filenames?.includes(name));
+  return l ? l.id : 'plaintext';
+}
+function mkModel(f) {
+  models[f.id] = monaco.editor.createModel(f.content, f.lang || detect(f.name));
+  models[f.id].updateOptions({ tabSize: S.tab, insertSpaces: true });
+}
+const byId = id => files.find(f => f.id === id);
+function applyS() {
+  document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; monaco.editor.setTheme(isDark() ? 'vs-dark' : 'vs');
+  editor.updateOptions({ fontSize: S.size, tabSize: S.tab, wordWrap: S.wrap ? 'on' : 'off', minimap: { enabled: S.mini } });
+  Object.values(models).forEach(m => m.updateOptions({ tabSize: S.tab }));
+  $('#app').classList.toggle('nosb', !S.side); $('#abExp').classList.toggle('on', S.side);
+  $('#oTheme').value = S.theme; $('#oSize').value = S.size; $('#oWrap').checked = S.wrap; $('#oMini').checked = S.mini; $('#sTab').value = String(S.tab);
+  save();
+}
+function setSave(t, err) { $('#sSave').textContent = t; $('#status').classList.toggle('err', !!err); }
+function save() {
+  clearTimeout(saveTimer);
+  files.forEach(f => { f.content = models[f.id].getValue(); });
+  const ok = store.set(KEY, JSON.stringify({ files, open, act, S }));
+  setSave(ok ? 'Saved in this browser' : 'Not saved: browser storage is full or blocked', !ok);
+  return ok;
+}
+function pos() {
+  if (!act) return; const p = editor.getPosition(), s = editor.getSelection(), m = models[act];
+  const n = s.isEmpty() ? 0 : m.getValueInRange(s).length;
+  $('#sPos').textContent = `Ln ${p.lineNumber}, Col ${p.column}` + (n ? ` (${n} selected)` : '');
+}
+
+// ----- files & tabs -----
+function renderFiles() {
+  $('#files').replaceChildren(...files.slice().sort((a, b) => a.name.localeCompare(b.name)).map(f => {
+    const r = el('div', 'row' + (f.id === act ? ' on' : '')), b = el('button', 'fb', f.name); b.title = f.name; b.onclick = () => openFile(f.id);
+    const rn = el('button', 'mini', '✎'), dl = el('button', 'mini', '✕'); rn.title = 'Rename'; rn.setAttribute('aria-label', 'Rename ' + f.name); dl.title = 'Delete'; dl.setAttribute('aria-label', 'Delete ' + f.name);
+    rn.onclick = () => renameFile(f.id); dl.onclick = () => deleteFile(f.id); r.append(b, rn, dl); return r;
+  }));
+}
+function renderTabs() {
+  $('#tabs').replaceChildren(...open.map(id => {
+    const f = byId(id), t = el('div', 'tab' + (id === act ? ' on' : '')), b = el('button', 'tt', f.name);
+    t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', id === act); b.title = f.name; b.onclick = () => openFile(id); t.onauxclick = e => { if (e.button === 1) closeTab(id); };
+    const x = el('button', 'mini', '✕'); x.setAttribute('aria-label', 'Close ' + f.name); x.onclick = () => closeTab(id); t.append(b, x); return t;
+  }));
+}
+function openFile(id) {
+  if (act && models[act] && editor.getModel() === models[act]) views[act] = editor.saveViewState();
+  if (!open.includes(id)) open.push(id);
+  act = id; editor.setModel(models[id]); editor.restoreViewState(views[id] || null); $('#empty').hidden = true;
+  $('#sLang').value = models[id].getLanguageId();
+  renderTabs(); renderFiles(); pos(); updatePreview(); save();
+  if (mobile()) { S.side = false; $('#app').classList.add('nosb'); $('#abExp').classList.remove('on'); }
+  if (!mobile()) editor.focus();
+}
+function closeTab(id) {
+  const i = open.indexOf(id); open.splice(i, 1);
+  if (id !== act) { renderTabs(); save(); return; }
+  views[id] = editor.saveViewState();
+  const n = open[i] || open[i - 1];
+  if (n) openFile(n); else { act = ''; editor.setModel(null); $('#empty').hidden = false; $('#sPos').textContent = ''; renderTabs(); renderFiles(); updatePreview(); save(); }
+}
+function dialog(o) {
+  return new Promise(res => {
+    const d = $('#dlg'), i = $('#dI'), ok = $('#dOk');
+    $('#dT').textContent = o.title; $('#dB').textContent = o.body || ''; i.hidden = !o.input; i.value = o.value || ''; i.placeholder = o.ph || '';
+    ok.textContent = o.ok || 'OK'; ok.className = 'b ' + (o.danger ? 'danger' : 'pri'); ok.disabled = !!o.type;
+    i.oninput = () => { if (o.type) ok.disabled = i.value !== o.type; };
+    $('#dNo').onclick = () => d.close('cancel'); d.returnValue = '';
+    d.onclose = () => res(d.returnValue === 'ok' ? (o.input ? i.value : true) : null);
+    d.showModal(); if (o.input) { i.focus(); i.select(); }
+  });
+}
+function uniq(name, skip) {
+  const taken = n => files.some(f => f.id !== skip && f.name.toLowerCase() === n.toLowerCase());
+  if (!taken(name)) return name;
+  const dot = name.lastIndexOf('.'), b = dot > 0 ? name.slice(0, dot) : name, e = dot > 0 ? name.slice(dot) : '';
+  let n = 2; while (taken(`${b} (${n})${e}`)) n++; return `${b} (${n})${e}`;
+}
+const badName = n => !n || /[\\/:*?"<>|\u0000-\u001f]/.test(n) || n.length > 120;
+function addFile(name, content) { const f = { id: uid(), name: uniq(name), content, lang: '' }; files.push(f); mkModel(f); return f; }
+async function newFile() {
+  const v = await dialog({ title: 'New file', body: 'Type a name with an extension, like app.ts, style.css or notes.md. The extension sets the language.', input: true, ph: 'filename.ext', ok: 'Create' });
+  if (v == null) return; const n = v.trim();
+  if (badName(n)) return toast('That file name isn\'t valid.', 4000);
+  if (files.some(f => f.name.toLowerCase() === n.toLowerCase())) return toast('A file with that name already exists.', 4000);
+  openFile(addFile(n, '').id);
+}
+async function renameFile(id) {
+  const f = byId(id); if (!f) return;
+  const v = await dialog({ title: 'Rename file', input: true, value: f.name, ok: 'Rename' }); if (v == null) return;
+  const n = v.trim(); if (n === f.name) return;
+  if (badName(n)) return toast('That file name isn\'t valid.', 4000);
+  if (files.some(x => x.id !== id && x.name.toLowerCase() === n.toLowerCase())) return toast('A file with that name already exists.', 4000);
+  f.name = n; if (!f.lang) monaco.editor.setModelLanguage(models[id], detect(n));
+  renderFiles(); renderTabs(); if (id === act) { $('#sLang').value = models[id].getLanguageId(); updatePreview(); } save();
+}
+async function deleteFile(id) {
+  const f = byId(id); if (!f) return;
+  if (!(await dialog({ title: 'Delete file?', body: `"${f.name}" will be permanently deleted from this browser. This can't be undone.`, ok: 'Delete', danger: true }))) return;
+  const wasAct = id === act; if (open.includes(id)) { const i = open.indexOf(id); open.splice(i, 1); }
+  models[id].dispose(); delete models[id]; delete views[id]; files = files.filter(x => x.id !== id);
+  if (!files.length) { const n = addFile('untitled.txt', ''); open = [n.id]; act = ''; }
+  if (wasAct) { act = ''; editor.setModel(null); const n = open[0]; if (n) openFile(n); else if (files.length) openFile(files[0].id); } else { renderTabs(); renderFiles(); }
+  save(); toast('File deleted');
+}
+function download() {
+  if (!act) return; const f = byId(act), m = models[act];
+  const a = el('a'), u = URL.createObjectURL(new Blob([m.getValue()], { type: 'text/plain;charset=utf-8' })); a.href = u; a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+}
+async function readInto(list) {
+  let n = 0, bad = 0, last = null;
+  for (const x of list) {
+    try { if (x.size > 5e6) throw 0; const t = await x.text(); if (t.includes('\u0000')) throw 0; last = addFile(x.name, t); n++; } catch { bad++; }
+  }
+  if (last) openFile(last.id);
+  toast(`Opened ${n} file${n === 1 ? '' : 's'}` + (bad ? `, skipped ${bad} (binary or over 5 MB)` : ''), 4000);
+}
+$('#file').onchange = e => { const l = [...e.target.files]; e.target.value = ''; if (l.length) readInto(l); };
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer.files.length) readInto([...e.dataTransfer.files]); });
+
+// ----- preview (HTML only, sandboxed, no compiler) -----
+function buildHtml(h) {
+  const f = n => files.find(x => x.name === n);
+  return h.replace(/<link\b[^>]*>/gi, t => { const m = t.match(/href=["']([^"']+)["']/i), x = m && /stylesheet/i.test(t) && f(m[1]); return x ? `<style>${models[x.id].getValue()}</style>` : t; })
+    .replace(/<script\b([^>]*?)\ssrc=["']([^"']+)["']([^>]*)><\/script>/gi, (t, a, s, b) => { const x = f(s); return x ? `<script${a}${b}>${models[x.id].getValue().replace(/<\/script/gi, '<\\/script')}<\/script>` : t; });
+}
+function updatePreview() {
+  const html = act && models[act] && models[act].getLanguageId() === 'html';
+  $('#pvBtn').hidden = !html; const on = html && S.prev; $('#pv').hidden = !on; $('#work').classList.toggle('pvon', on);
+  clearTimeout(pvTimer); if (on) pvTimer = setTimeout(() => { $('#pvf').srcdoc = buildHtml(models[act].getValue()); }, 300);
+}
+function togglePreview() { S.prev = !S.prev; updatePreview(); save(); }
+$('#pvBtn').onclick = togglePreview;
+
+// ----- UI wiring -----
+function toggleSide() { S.side = !S.side; $('#app').classList.toggle('nosb', !S.side); $('#abExp').classList.toggle('on', S.side); save(); }
+$('#abExp').onclick = toggleSide; $('#newF').onclick = newFile; $('#upF').onclick = () => $('#file').click(); $('#dlF').onclick = download;
+$('#abSet').onclick = () => $('#set').showModal(); $('#setX').onclick = () => $('#set').close();
+$('#oTheme').onchange = e => { S.theme = e.target.value; applyS(); };
+$('#oSize').oninput = e => { S.size = +e.target.value; applyS(); };
+$('#oWrap').onchange = e => { S.wrap = e.target.checked; applyS(); };
+$('#oMini').onchange = e => { S.mini = e.target.checked; applyS(); };
+$('#sTab').onchange = e => { S.tab = +e.target.value; applyS(); };
+$('#sLang').onchange = e => { if (!act) return; byId(act).lang = e.target.value; monaco.editor.setModelLanguage(models[act], e.target.value); updatePreview(); save(); };
+mq.addEventListener('change', () => { if (monaco) applyS(); });
+$('#expAll').onclick = () => {
+  save(); const a = el('a'), u = URL.createObjectURL(new Blob([JSON.stringify({ app: 'codehub', version: 1, exportedAt: new Date().toISOString(), files: files.map(({ name, content, lang }) => ({ name, content, lang })) }, null, 2)], { type: 'application/json' }));
+  a.href = u; a.download = `codehub-backup-${new Date().toISOString().slice(0, 10)}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500); toast(`Exported ${files.length} files`);
+};
+$('#impAll').onclick = () => $('#bk').click();
+$('#bk').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (!d || !Array.isArray(d.files)) throw 0; let n = 0, last = null;
+    for (const x of d.files) { if (x && typeof x.name === 'string' && typeof x.content === 'string' && !badName(x.name)) { last = addFile(x.name, x.content); if (x.lang) { last.lang = String(x.lang); monaco.editor.setModelLanguage(models[last.id], last.lang); } n++; } }
+    if (!n) throw 0; openFile(last.id); $('#set').close(); toast(`Imported ${n} file${n === 1 ? '' : 's'} (existing files kept)`, 4000);
+  } catch { toast('That isn\'t a valid CodeHub backup file.', 4000); }
+};
+$('#clrAll').onclick = async () => {
+  if (!(await dialog({ title: 'Delete all files?', body: `This permanently deletes all ${files.length} files stored in this browser. Export a backup first if you need them.`, input: true, type: 'DELETE', ph: 'Type DELETE to confirm', ok: 'Delete everything', danger: true }))) return;
+  Object.values(models).forEach(m => m.dispose()); for (const k in models) delete models[k];
+  files = []; open = []; act = ''; const n = addFile('untitled.txt', ''); open = [n.id]; openFile(n.id); $('#set').close(); toast('All files deleted');
+};
+addEventListener('keydown', e => {
+  if (!monaco || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(), m = e.ctrlKey || e.metaKey;
+  if (m && k === 's') { e.preventDefault(); save(); toast('Saved in this browser'); }
+  else if ((m || e.altKey) && !e.shiftKey && k === 'n' && !e.target.closest('#ed')) { e.preventDefault(); newFile(); }
+});
+addEventListener('pagehide', () => { if (monaco && editor) save(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && monaco && editor) save(); });
+})();
+</script>
+</body>
+</html>
