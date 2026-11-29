@@ -44,10 +44,11 @@ button,input,select{font:inherit;color:inherit}button{background:none;border:0;c
 #pv iframe{flex:1;border:0;background:#fff}
 #empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--muted);background:var(--bg);padding:20px}
 #fail{position:absolute;inset:0;z-index:5;background:var(--bg);display:grid;place-items:center;text-align:center;padding:24px}
-#status{grid-column:1/4;background:var(--accent);color:#fff;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:12px;overflow-x:auto;white-space:nowrap}
+#status{grid-column:1/-1;background:var(--accent);color:#fff;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:12px;overflow-x:auto;white-space:nowrap}
 #status .sp{flex:1}#status .si,#status select{padding:0 6px;height:24px;border-radius:0;background:none;border:0;color:#fff}
 #status .si:hover,#status select:hover{background:rgba(255,255,255,.18)}#status select option{color:#000}
 #status.err{background:#c42b1c}
+#sLang{width:132px;text-overflow:ellipsis}
 dialog{border:1px solid var(--line);border-radius:8px;background:var(--side);color:var(--text);padding:20px;width:min(92vw,440px);max-height:90vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{margin:0 0 8px;font-size:16px}dialog h3{margin:14px 0 4px;font-size:13px}dialog p{margin:0 0 12px}
 .b{padding:5px 12px;border:1px solid var(--line);border-radius:4px}.b:hover{background:var(--hover)}
@@ -58,29 +59,50 @@ dialog input:not([type=checkbox]):not([type=range]),dialog select{background:var
 .fld input,.fld select{width:auto!important;min-width:120px}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;font-size:12px;margin:0}.keys dt{font-weight:600}.keys dd{margin:0;color:var(--muted)}
 #toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);background:var(--accent);color:#fff;padding:7px 14px;border-radius:6px;z-index:50;max-width:90vw}
-@media (max-width:700px){#side{position:absolute;left:48px;top:0;bottom:24px;z-index:20;box-shadow:4px 0 20px rgba(0,0,0,.4)}.row .mini{opacity:1}#work.pvon{flex-direction:column}#pv{border-left:0;border-top:1px solid var(--line)}}
+#app.nosb{grid-template-columns:48px 1fr}
+.pnl{display:flex;flex-direction:column;flex:1;min-height:0}
+.sbox{padding:0 12px 6px;display:flex;flex-direction:column;gap:6px}
+.sbox input[type=text]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:5px 8px;color:var(--text)}
+.sbox label{font-size:12px;color:var(--muted);display:flex;gap:6px;align-items:center}
+#scount{padding:2px 16px 6px;font-size:12px;color:var(--muted)}#sres{flex:1;overflow:auto}
+.sf{padding:4px 12px;font-weight:600;background:var(--hover);position:sticky;top:0}
+.hit{display:block;width:100%;text-align:left;padding:2px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px ui-monospace,Consolas,monospace}
+.hit:hover{background:var(--hover)}.hit .ln{color:var(--muted)}mark{background:rgba(234,92,0,.45);color:inherit;border-radius:2px}
+#qo{position:fixed;inset:0;z-index:40;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh;background:rgba(0,0,0,.25)}
+.qb{width:min(92vw,560px);background:var(--side);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.4);overflow:hidden}
+#qi{width:100%;border:0;border-bottom:1px solid var(--line);background:var(--bg);color:var(--text);padding:10px 12px;outline:0}
+#ql{max-height:50vh;overflow:auto}.qr{display:block;width:100%;text-align:left;padding:6px 12px}.qr.on{background:var(--sel)}.qn{padding:8px 12px;color:var(--muted)}
+@media (max-width:700px){#app{grid-template-columns:48px 1fr}#side{position:absolute;left:48px;top:0;bottom:24px;z-index:20;box-shadow:4px 0 20px rgba(0,0,0,.4)}.row .mini{opacity:1}#work.pvon{flex-direction:column}#pv{border-left:0;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
 <div id="app">
   <nav id="act" aria-label="Activity bar">
     <button class="ab on" id="abExp" title="Explorer (Ctrl+B)" aria-label="Toggle explorer"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6"/></svg></button>
+    <button class="ab" id="abSea" title="Search in all files (Ctrl+Shift+F)" aria-label="Search in all files"><svg class="ic" viewBox="0 0 24 24"><path d="M11 4a7 7 0 100 14 7 7 0 000-14zM21 21l-5-5"/></svg></button>
     <span class="sp"></span>
     <button class="ab" id="abSet" title="Settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg></button>
   </nav>
-  <aside id="side" aria-label="Explorer">
-    <div class="sh"><span>Explorer</span><span class="sp"></span>
-      <button class="mini" id="newF" title="New file (Ctrl+N or Alt+N)" aria-label="New file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
-      <button class="mini" id="upF" title="Open files from your computer" aria-label="Open files"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M4 20h16"/></svg></button>
-      <button class="mini" id="dlF" title="Download current file" aria-label="Download current file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button></div>
-    <div id="files" role="listbox" aria-label="Files"></div>
-    <p class="hint">Files are stored only in this browser and aren't synced between devices. Use Settings → Export to back them up.</p>
+  <aside id="side" aria-label="Sidebar">
+    <div id="pF" class="pnl">
+      <div class="sh"><span>Explorer</span><span class="sp"></span>
+        <button class="mini" id="newF" title="New file (Ctrl+N or Alt+N)" aria-label="New file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        <button class="mini" id="upF" title="Open files from your computer" aria-label="Open files"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V4m0 0L8 8m4-4l4 4M4 20h16"/></svg></button>
+        <button class="mini" id="dlF" title="Download current file" aria-label="Download current file"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 21h16"/></svg></button></div>
+      <div id="files" role="listbox" aria-label="Files"></div>
+      <p class="hint">Files are stored only in this browser and aren't synced between devices. Use Settings → Export to back them up.</p>
+    </div>
+    <div id="pS" class="pnl" hidden>
+      <div class="sh"><span>Search</span></div>
+      <div class="sbox"><input type="text" id="sq" placeholder="Search in all files" aria-label="Search in all files" autocomplete="off"><label><input type="checkbox" id="scase"> Match case</label></div>
+      <div id="scount">Type to search all files.</div><div id="sres"></div>
+    </div>
   </aside>
   <section id="main">
     <div id="tabbar"><div id="tabs" role="tablist"></div>
-      <button class="mini" id="pvBtn" title="Preview HTML" aria-label="Toggle HTML preview" hidden style="margin:4px"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg></button></div>
+      <button class="mini" id="pvBtn" title="Toggle preview (HTML and Markdown)" aria-label="Toggle preview" hidden style="margin:4px"><svg class="ic" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6z"/></svg></button></div>
     <div id="work"><div id="ed"></div>
-      <div id="pv" hidden><iframe id="pvf" sandbox="allow-scripts allow-modals allow-forms" title="HTML preview"></iframe></div>
+      <div id="pv" hidden><iframe id="pvf" sandbox="allow-scripts allow-modals allow-forms allow-popups" title="HTML preview"></iframe></div>
       <div id="empty" hidden><div><p style="font-size:16px;margin:0 0 6px">No file open</p>Pick a file in the Explorer or press Alt+N to create one.</div></div>
       <div id="fail" hidden><div><p style="font-size:16px;margin:0 0 6px">The editor couldn't load</p>CodeHub loads the Monaco editor from the jsDelivr CDN. Check your internet connection and reload the page.</div></div>
     </div>
@@ -94,6 +116,8 @@ dialog input:not([type=checkbox]):not([type=range]),dialog select{background:var
   </footer>
 </div>
 
+<div id="qo" hidden><div class="qb"><input id="qi" placeholder="Go to file…" aria-label="Go to file" autocomplete="off"><div id="ql" role="listbox"></div></div></div>
+
 <dialog id="dlg"><form method="dialog"><h2 id="dT"></h2><p id="dB"></p><input id="dI" hidden autocomplete="off" aria-label="Value">
   <div class="r"><button type="button" class="b" id="dNo">Cancel</button><button class="b pri" id="dOk" value="ok">OK</button></div></form></dialog>
 
@@ -105,7 +129,7 @@ dialog input:not([type=checkbox]):not([type=range]),dialog select{background:var
   <h3>Backup</h3><p style="color:var(--muted);margin-bottom:4px">Files live in this browser's local storage only. Export a backup before clearing site data or switching devices.</p>
   <div class="r l"><button class="b" id="expAll">Export all (JSON)</button><button class="b" id="impAll">Import backup…</button><button class="b danger" id="clrAll">Delete all files…</button></div>
   <h3>Shortcuts</h3>
-  <dl class="keys"><dt>F1 / Ctrl+Shift+P</dt><dd>Command palette (themes, formatting, many more)</dd><dt>Ctrl+N or Alt+N</dt><dd>New file</dd><dt>Ctrl+S</dt><dd>Save now</dd><dt>Ctrl+B</dt><dd>Toggle explorer</dd><dt>Ctrl+F / Ctrl+H</dt><dd>Find / replace</dd><dt>Ctrl+D</dt><dd>Select next occurrence (multi-cursor)</dd><dt>Alt+Click</dt><dd>Add a cursor</dd><dt>Alt+↑ / ↓</dt><dd>Move line</dd><dt>Ctrl+/</dt><dd>Toggle comment</dd></dl>
+  <dl class="keys"><dt>F1 / Ctrl+Shift+P</dt><dd>Command palette (themes, formatting, many more)</dd><dt>Ctrl+P</dt><dd>Go to file</dd><dt>Ctrl+Shift+F</dt><dd>Search in all files</dd><dt>Alt+W</dt><dd>Close tab</dd><dt>Ctrl+N or Alt+N</dt><dd>New file</dd><dt>Ctrl+S</dt><dd>Save now</dd><dt>Ctrl+B</dt><dd>Toggle explorer</dd><dt>Ctrl+F / Ctrl+H</dt><dd>Find / replace</dd><dt>Ctrl+D</dt><dd>Select next occurrence (multi-cursor)</dd><dt>Alt+Click</dt><dd>Add a cursor</dd><dt>Alt+↑ / ↓</dt><dd>Move line</dd><dt>Ctrl+/</dt><dd>Toggle comment</dd></dl>
   <div class="r"><button class="b pri" id="setX">Done</button></div></dialog>
 <input type="file" id="file" multiple hidden>
 <input type="file" id="bk" accept=".json,application/json" hidden>
@@ -137,7 +161,7 @@ const STARTER = [
 ];
 let files = [], open = [], act = '', S = { theme: 'system', size: 14, tab: 4, wrap: false, mini: true, side: true, prev: false };
 const models = {}, views = {};
-let monaco, editor, saveTimer = 0, pvTimer = 0;
+let monaco, editor, saveTimer = 0, pvTimer = 0, sideOpen = true, panel = 'files';
 
 if (typeof require === 'undefined') { $('#fail').hidden = false; $('#sSave').textContent = 'Editor not loaded'; return; }
 window.MonacoEnvironment = { getWorkerUrl: () => URL.createObjectURL(new Blob([`self.MonacoEnvironment={baseUrl:'${BASE}/'};importScripts('${BASE}/vs/base/worker/workerMain.js');`], { type: 'text/javascript' })) };
@@ -154,20 +178,21 @@ function init(m) {
     }
   } catch { toast('Saved data could not be read. Starting fresh.', 5000); }
   if (!files.length) { files = STARTER.map(([name, content]) => ({ id: uid(), name, content, lang: '' })); open = [files[1].id, files[0].id]; act = files[1].id; }
-  if (mobile()) { S.side = false; S.mini = false; }
+  sideOpen = mobile() ? false : S.side !== false;
   const langs = monaco.languages.getLanguages().slice().sort((a, b) => (a.aliases?.[0] || a.id).localeCompare(b.aliases?.[0] || b.id));
   $('#sLang').replaceChildren(...langs.map(l => { const o = el('option', '', l.aliases?.[0] || l.id); o.value = l.id; return o; }));
   window._langs = langs;
-  editor = monaco.editor.create($('#ed'), { model: null, automaticLayout: true, fontSize: S.size, tabSize: S.tab, wordWrap: S.wrap ? 'on' : 'off', minimap: { enabled: S.mini }, bracketPairColorization: { enabled: true }, scrollBeyondLastLine: false, renderWhitespace: 'selection', smoothScrolling: true, fontLigatures: false });
+  editor = monaco.editor.create($('#ed'), { model: null, automaticLayout: true, fontSize: S.size, tabSize: S.tab, wordWrap: S.wrap ? 'on' : 'off', minimap: { enabled: S.mini && !mobile() }, bracketPairColorization: { enabled: true }, scrollBeyondLastLine: false, renderWhitespace: 'selection', smoothScrolling: true, fontLigatures: false });
   files.forEach(mkModel);
   editor.onDidChangeCursorPosition(pos); editor.onDidChangeModelContent(() => { setSave('Saving…'); clearTimeout(saveTimer); saveTimer = setTimeout(save, 400); updatePreview(); });
   const K = monaco.KeyMod, C = monaco.KeyCode;
   editor.addCommand(K.CtrlCmd | C.KeyS, () => { save(); toast('Saved in this browser'); });
   editor.addCommand(K.CtrlCmd | C.KeyN, newFile); editor.addCommand(K.Alt | C.KeyN, newFile);
-  editor.addCommand(K.CtrlCmd | C.KeyB, toggleSide);
+  editor.addCommand(K.CtrlCmd | C.KeyB, toggleSide); editor.addCommand(K.CtrlCmd | C.KeyP, openQO); editor.addCommand(K.CtrlCmd | K.Shift | C.KeyF, openSearch);
+  editor.addCommand(K.Alt | C.KeyW, () => { if (act) closeTab(act); });
   editor.addCommand(K.CtrlCmd | K.Shift | C.KeyP, () => editor.trigger('kb', 'editor.action.quickCommand'));
   [['ch.new', 'CodeHub: New file', newFile], ['ch.dl', 'CodeHub: Download current file', download], ['ch.ren', 'CodeHub: Rename current file', () => renameFile(act)],
-   ['ch.side', 'CodeHub: Toggle explorer', toggleSide], ['ch.theme', 'CodeHub: Toggle light/dark theme', () => { S.theme = isDark() ? 'light' : 'dark'; applyS(); }],
+   ['ch.side', 'CodeHub: Toggle sidebar', toggleSide], ['ch.go', 'CodeHub: Go to file…', openQO], ['ch.search', 'CodeHub: Search in all files', openSearch], ['ch.theme', 'CodeHub: Toggle light/dark theme', () => { S.theme = isDark() ? 'light' : 'dark'; applyS(); }],
    ['ch.pv', 'CodeHub: Toggle HTML preview', togglePreview]].forEach(([id, label, run]) => editor.addAction({ id, label, run }));
   applyS(); if (!models[act]) act = open[0] || files[0].id; openFile(act); save();
 }
@@ -184,9 +209,9 @@ function mkModel(f) {
 const byId = id => files.find(f => f.id === id);
 function applyS() {
   document.documentElement.dataset.theme = isDark() ? 'dark' : 'light'; monaco.editor.setTheme(isDark() ? 'vs-dark' : 'vs');
-  editor.updateOptions({ fontSize: S.size, tabSize: S.tab, wordWrap: S.wrap ? 'on' : 'off', minimap: { enabled: S.mini } });
+  editor.updateOptions({ fontSize: S.size, tabSize: S.tab, wordWrap: S.wrap ? 'on' : 'off', minimap: { enabled: S.mini && !mobile() } });
   Object.values(models).forEach(m => m.updateOptions({ tabSize: S.tab }));
-  $('#app').classList.toggle('nosb', !S.side); $('#abExp').classList.toggle('on', S.side);
+  layoutSide();
   $('#oTheme').value = S.theme; $('#oSize').value = S.size; $('#oWrap').checked = S.wrap; $('#oMini').checked = S.mini; $('#sTab').value = String(S.tab);
   save();
 }
@@ -225,7 +250,7 @@ function openFile(id) {
   act = id; editor.setModel(models[id]); editor.restoreViewState(views[id] || null); $('#empty').hidden = true;
   $('#sLang').value = models[id].getLanguageId();
   renderTabs(); renderFiles(); pos(); updatePreview(); save();
-  if (mobile()) { S.side = false; $('#app').classList.add('nosb'); $('#abExp').classList.remove('on'); }
+  if (mobile()) { sideOpen = false; layoutSide(); }
   if (!mobile()) editor.focus();
 }
 function closeTab(id) {
@@ -301,17 +326,114 @@ function buildHtml(h) {
   return h.replace(/<link\b[^>]*>/gi, t => { const m = t.match(/href=["']([^"']+)["']/i), x = m && /stylesheet/i.test(t) && f(m[1]); return x ? `<style>${models[x.id].getValue()}</style>` : t; })
     .replace(/<script\b([^>]*?)\ssrc=["']([^"']+)["']([^>]*)><\/script>/gi, (t, a, s, b) => { const x = f(s); return x ? `<script${a}${b}>${models[x.id].getValue().replace(/<\/script/gi, '<\\/script')}<\/script>` : t; });
 }
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const safeUrl = u => /^(https?:|mailto:|#)/i.test(u) ? u : '#';
+function mdInline(t) {
+  t = esc(t); const codes = [];
+  t = t.replace(/`([^`]+)`/g, (_, c) => { codes.push(c); return '\u0000' + (codes.length - 1) + '\u0000'; });
+  t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, a, u) => `<img alt="${a}" src="${safeUrl(u)}">`)
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, x, u) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener noreferrer">${x}</a>`)
+    .replace(/\*\*([^*]+)\*\*|__([^_]+)__/g, (_, a, b) => `<strong>${a || b}</strong>`)
+    .replace(/\*([^*\s][^*]*)\*|\b_([^_]+)_\b/g, (_, a, b) => `<em>${a || b}</em>`).replace(/~~([^~]+)~~/g, '<del>$1</del>');
+  return t.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
+}
+const LI = /^(\s*)([-*+]|\d+\.)\s+(.*)$/, HR = /^\s*([-*_])(\s*\1){2,}\s*$/, startsBlock = x => /^(#{1,6}\s|```|>)/.test(x) || LI.test(x) || HR.test(x);
+function md(src) {
+  const L = src.replace(/\r\n?/g, '\n').split('\n'); let o = '', i = 0, m;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; o += `<pre><code>${esc(b.join('\n'))}</code></pre>`; continue; }
+    if (!l.trim()) { i++; continue; }
+    if ((m = l.match(/^(#{1,6})\s+(.*)$/))) { o += `<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`; i++; continue; }
+    if (HR.test(l)) { o += '<hr>'; i++; continue; }
+    if (l.startsWith('>')) { const b = []; while (i < L.length && L[i].startsWith('>')) b.push(L[i++].replace(/^>\s?/, '')); o += `<blockquote>${md(b.join('\n'))}</blockquote>`; continue; }
+    if (LI.test(l)) {
+      const base = l.match(/^\s*/)[0].length, tag = /\d/.test(l.trim()[0]) ? 'ol' : 'ul', items = [];
+      while (i < L.length) {
+        const mm = L[i].match(LI), ind = L[i].match(/^\s*/)[0].length;
+        if (mm && ind === base) { items.push({ t: mm[3], sub: [] }); i++; }
+        else if (items.length && L[i].trim() && ind > base) { items[items.length - 1].sub.push(L[i].slice(Math.min(base + 2, ind))); i++; }
+        else break;
+      }
+      o += `<${tag}>` + items.map(it => { const tk = it.t.match(/^\[( |x)\]\s+(.*)$/i); return '<li>' + (tk ? `<input type="checkbox" disabled${tk[1] !== ' ' ? ' checked' : ''}>${mdInline(tk[2])}` : mdInline(it.t)) + (it.sub.length ? md(it.sub.join('\n')) : '') + '</li>'; }).join('') + `</${tag}>`; continue;
+    }
+    if (l.includes('|') && i + 1 < L.length && /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(L[i + 1])) {
+      const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const cell = (t, c) => `<${t}>${mdInline(c || '')}</${t}>`;
+      let h = '<table><thead><tr>' + cells(l).map(c => cell('th', c)).join('') + '</tr></thead><tbody>'; i += 2;
+      while (i < L.length && L[i].trim() && L[i].includes('|')) h += '<tr>' + cells(L[i++]).map(c => cell('td', c)).join('') + '</tr>';
+      o += h + '</tbody></table>'; continue;
+    }
+    const b = [L[i++]]; while (i < L.length && L[i].trim() && !startsBlock(L[i])) b.push(L[i++]);
+    o += `<p>${b.map(mdInline).join('<br>')}</p>`;
+  }
+  return o;
+}
+const MDCSS = 'body{font:15px/1.6 system-ui,sans-serif;margin:16px 24px;color:#222}h1,h2{border-bottom:1px solid #ddd;padding-bottom:.25em}code{background:#f0f0f0;padding:.1em .3em;border-radius:4px}pre{background:#f0f0f0;padding:12px;border-radius:8px;overflow:auto}pre code{padding:0}blockquote{margin:1em 0;padding:0 1em;border-left:4px solid #ccc;color:#666}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:4px 10px}img{max-width:100%}a{color:#0066cc}';
+const mdDoc = v => `<!DOCTYPE html><meta charset="utf-8"><style>${MDCSS}</style>${md(v)}`;
 function updatePreview() {
-  const html = act && models[act] && models[act].getLanguageId() === 'html';
-  $('#pvBtn').hidden = !html; const on = html && S.prev; $('#pv').hidden = !on; $('#work').classList.toggle('pvon', on);
-  clearTimeout(pvTimer); if (on) pvTimer = setTimeout(() => { $('#pvf').srcdoc = buildHtml(models[act].getValue()); }, 300);
+  const lang = act && models[act] ? models[act].getLanguageId() : '', can = lang === 'html' || lang === 'markdown';
+  $('#pvBtn').hidden = !can; const on = can && S.prev; $('#pv').hidden = !on; $('#work').classList.toggle('pvon', on);
+  clearTimeout(pvTimer);
+  if (on) pvTimer = setTimeout(() => { if (act && models[act]) { const v = models[act].getValue(); $('#pvf').srcdoc = lang === 'html' ? buildHtml(v) : mdDoc(v); } }, 300);
 }
 function togglePreview() { S.prev = !S.prev; updatePreview(); save(); }
 $('#pvBtn').onclick = togglePreview;
 
+// ----- search across files -----
+let sTimer = 0;
+function runSearch() {
+  const q = $('#sq').value, out = $('#sres'), cs = $('#scase').checked; out.replaceChildren();
+  if (!q) { $('#scount').textContent = 'Type to search all files.'; return; }
+  const nd = cs ? q : q.toLowerCase(); let total = 0, nf = 0, capped = false;
+  for (const f of files.slice().sort((a, b) => a.name.localeCompare(b.name))) {
+    const lines = models[f.id].getValue().split('\n'), hits = [];
+    for (let i = 0; i < lines.length; i++) { const c = (cs ? lines[i] : lines[i].toLowerCase()).indexOf(nd); if (c >= 0) hits.push([i + 1, c, lines[i]]); }
+    if (!hits.length) continue; nf++; out.append(el('div', 'sf', `${f.name} (${hits.length})`));
+    for (const [ln, c, txt] of hits) {
+      if (total >= 500) { capped = true; break; } total++;
+      const b = el('button', 'hit'), st = Math.max(0, c - 20);
+      b.append(el('span', 'ln', ln + ':'), document.createTextNode(' ' + (st ? '…' : '') + txt.slice(st, c).trimStart()), el('mark', '', txt.slice(c, c + q.length)), document.createTextNode(txt.slice(c + q.length, c + q.length + 60)));
+      b.onclick = () => { openFile(f.id); const r = new monaco.Range(ln, c + 1, ln, c + 1 + q.length); editor.setSelection(r); editor.revealRangeInCenter(r); editor.focus(); };
+      out.append(b);
+    }
+    if (capped) break;
+  }
+  $('#scount').textContent = total ? `${total} result${total === 1 ? '' : 's'} in ${nf} file${nf === 1 ? '' : 's'}${capped ? ' (showing first 500)' : ''}` : 'No results.';
+}
+$('#sq').oninput = () => { clearTimeout(sTimer); sTimer = setTimeout(runSearch, 200); }; $('#scase').onchange = runSearch;
+$('#sq').onkeydown = e => { if (e.key === 'Escape') { $('#sq').value = ''; runSearch(); } };
+
+// ----- go to file (Ctrl+P) -----
+let qSel = 0, qList = [];
+function openQO() { $('#qo').hidden = false; const i = $('#qi'); i.value = ''; qFilter(); i.focus(); }
+function closeQO() { $('#qo').hidden = true; if (act && !mobile()) editor.focus(); }
+function qFilter() {
+  const q = $('#qi').value.trim().toLowerCase();
+  qList = files.filter(f => !q || f.name.toLowerCase().includes(q)).sort((a, b) => (open.includes(b.id) - open.includes(a.id)) || a.name.localeCompare(b.name)); qSel = 0; qRender();
+}
+function qRender() {
+  $('#ql').replaceChildren(...(qList.length ? qList.map((f, i) => { const b = el('button', 'qr' + (i === qSel ? ' on' : ''), f.name); b.onclick = () => qPick(i); return b; }) : [el('div', 'qn', 'No matching files')]));
+  const on = $('#ql .on'); if (on) on.scrollIntoView({ block: 'nearest' });
+}
+function qPick(i) { const f = qList[i]; if (!f) return; closeQO(); openFile(f.id); }
+$('#qi').oninput = qFilter;
+$('#qi').onkeydown = e => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); qSel = Math.min(qList.length - 1, qSel + 1); qRender(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); qSel = Math.max(0, qSel - 1); qRender(); }
+  else if (e.key === 'Enter') { e.preventDefault(); qPick(qSel); } else if (e.key === 'Escape') { e.preventDefault(); closeQO(); }
+};
+$('#qo').onmousedown = e => { if (e.target.id === 'qo') closeQO(); };
+
 // ----- UI wiring -----
-function toggleSide() { S.side = !S.side; $('#app').classList.toggle('nosb', !S.side); $('#abExp').classList.toggle('on', S.side); save(); }
-$('#abExp').onclick = toggleSide; $('#newF').onclick = newFile; $('#upF').onclick = () => $('#file').click(); $('#dlF').onclick = download;
+function layoutSide() {
+  $('#app').classList.toggle('nosb', !sideOpen); $('#abExp').classList.toggle('on', sideOpen && panel === 'files'); $('#abSea').classList.toggle('on', sideOpen && panel === 'search');
+  $('#pF').hidden = panel !== 'files'; $('#pS').hidden = panel !== 'search';
+}
+function showPanel(p) { if (sideOpen && panel === p) sideOpen = false; else { panel = p; sideOpen = true; } if (!mobile()) S.side = sideOpen; layoutSide(); save(); if (sideOpen && p === 'search') { runSearch(); $('#sq').focus(); $('#sq').select(); } }
+function openSearch() { if (sideOpen && panel === 'search') { $('#sq').focus(); $('#sq').select(); } else showPanel('search'); }
+function toggleSide() { sideOpen = !sideOpen; if (!mobile()) S.side = sideOpen; layoutSide(); save(); }
+$('#abExp').onclick = () => showPanel('files'); $('#abSea').onclick = () => showPanel('search'); $('#newF').onclick = newFile; $('#upF').onclick = () => $('#file').click(); $('#dlF').onclick = download;
 $('#abSet').onclick = () => $('#set').showModal(); $('#setX').onclick = () => $('#set').close();
 $('#oTheme').onchange = e => { S.theme = e.target.value; applyS(); };
 $('#oSize').oninput = e => { S.size = +e.target.value; applyS(); };
@@ -342,7 +464,13 @@ addEventListener('keydown', e => {
   if (!monaco || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(), m = e.ctrlKey || e.metaKey;
   if (m && k === 's') { e.preventDefault(); save(); toast('Saved in this browser'); }
   else if ((m || e.altKey) && !e.shiftKey && k === 'n' && !e.target.closest('#ed')) { e.preventDefault(); newFile(); }
+  else if (m && !e.shiftKey && k === 'p' && !e.target.closest('#ed')) { e.preventDefault(); openQO(); }
+  else if (m && e.shiftKey && k === 'f' && !e.target.closest('#ed')) { e.preventDefault(); openSearch(); }
+  else if (m && !e.shiftKey && k === 'b' && !e.target.closest('#ed')) { e.preventDefault(); toggleSide(); }
+  else if (e.altKey && k === 'w' && !e.target.closest('#ed')) { e.preventDefault(); if (act) closeTab(act); }
 });
+// Monaco cancels in-flight tasks when models are disposed; that's expected, not an error.
+addEventListener('unhandledrejection', e => { const r = e.reason; if (r && (r.name === 'Canceled' || r.message === 'Canceled')) e.preventDefault(); });
 addEventListener('pagehide', () => { if (monaco && editor) save(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && monaco && editor) save(); });
 })();
