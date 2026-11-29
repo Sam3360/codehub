@@ -1,5 +1,5 @@
 
-name: Deploy Zap to GitHub Pages
+name: Deploy to github pages 
 
 on:
   push:
